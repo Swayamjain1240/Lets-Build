@@ -53,15 +53,6 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    if (user.isEmailVerified === false) {
-      return res.status(403).json({
-        success: false,
-        code: "EMAIL_NOT_VERIFIED",
-        message:
-          "Please verify your email address before accessing this resource.",
-      });
-    }
-
     req.user = user;
 
     return next();

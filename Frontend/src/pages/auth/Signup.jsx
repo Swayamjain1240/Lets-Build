@@ -108,59 +108,26 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const signupResult = await signup({
+      const user = await signup({
         name: normalizedName,
         email,
         password: formData.password,
       });
 
-      navigate("/verify-email", {
-        replace: true,
-        state: {
-          email: signupResult.email,
-          notice:
-            "Your registration has been created. Check your inbox for the verification link.",
-        },
-      });
+      navigate(user.isOnboarded ? "/home" : "/onboarding", { replace: true });
     } catch (err) {
       const code = err.response?.data?.code;
-
-      if (code === "EMAIL_VERIFICATION_PENDING") {
-        navigate("/verify-email", {
-          replace: true,
-          state: {
-            email,
-            notice:
-              "A registration is already waiting for email verification. Check your inbox or request another verification link.",
-          },
-        });
-
-        return;
-      }
-
-      if (code === "VERIFICATION_EMAIL_DELIVERY_FAILED") {
-        navigate("/verify-email", {
-          replace: true,
-          state: {
-            email,
-            notice:
-              "Your pending registration exists, but the verification email could not be delivered. You can request another verification link below.",
-          },
-        });
-
-        return;
-      }
 
       if (code === "EMAIL_ALREADY_REGISTERED") {
         setError(
           "An account with this email already exists. Please log in instead.",
         );
-
         return;
       }
 
       setError(
         err.response?.data?.message ||
+          err.message ||
           "Unable to create account. Please try again.",
       );
     } finally {

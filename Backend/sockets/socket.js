@@ -44,22 +44,11 @@ export const initSocket = (server) => {
     }
 
     try {
-      const user = await User.findById(decoded.id).select(
-        "_id isEmailVerified",
-      );
+      const user = await User.findById(decoded.id).select("_id");
 
       if (!user) {
         const error = new Error("User account not found");
         error.data = { code: "USER_NOT_FOUND" };
-        return next(error);
-      }
-
-      if (user.isEmailVerified === false) {
-        const error = new Error(
-          "Please verify your email address before connecting.",
-        );
-
-        error.data = { code: "EMAIL_NOT_VERIFIED" };
         return next(error);
       }
 
