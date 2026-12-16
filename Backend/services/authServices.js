@@ -19,14 +19,52 @@ const createAuthError = (message, statusCode, code) => {
 const invalidCredentialsError = () =>
   createAuthError("Invalid email or password.", 401, "INVALID_CREDENTIALS");
 
-const sendVerification = async ({ user, token }) => {
+const getMailErrorDetails = (error) => ({
+  code: typeof error?.code === "string" ? error.code : "UNKNOWN",
+  command: typeof error?.command === "string" ? error.command : null,
+  responseCode: Number.isInteger(error?.responseCode)
+    ? error.responseCode
+    : null,
+  message:
+    typeof error?.message === "string"
+      ? error.message.slice(0, 400)
+      : "Unknown email transport error",
+});
+
+const sendVerification = async ({ user, token, tokenHash }) => {
   try {
     await sendVerificationEmail({
       to: user.email,
       name: user.name,
       token,
     });
-  } catch {
+  } catch (error) {
+    console.error(
+      "[SMTP] Verification email delivery failed:",
+      getMailErrorDetails(error),
+    );
+
+    try {
+      await User.updateOne(
+        {
+          _id: user._id,
+          emailVerificationTokenHash: tokenHash,
+        },
+        {
+          $unset: {
+            emailVerificationTokenHash: 1,
+            emailVerificationExpiresAt: 1,
+            emailVerificationSentAt: 1,
+          },
+        },
+      );
+    } catch (cleanupError) {
+      console.error(
+        "[EMAIL] Failed to reset pending verification state:",
+        getMailErrorDetails(cleanupError),
+      );
+    }
+
     throw createAuthError(
       "Your registration is saved, but we could not send the verification email. Please try resending it.",
       503,
@@ -85,6 +123,7 @@ export const registerUser = async (input) => {
   await sendVerification({
     user,
     token,
+    tokenHash,
   });
 
   return {
@@ -224,6 +263,7 @@ export const resendVerificationEmail = async (email) => {
   await sendVerification({
     user: updatedUser,
     token,
+    tokenHash,
   });
 
   return {

@@ -1,3 +1,4 @@
+
 import express from "express";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
@@ -17,6 +18,7 @@ import communicationRoutes from "./routes/communicationRoute.js";
 
 import connectDB from "./config/db.js";
 import { initSocket } from "./sockets/socket.js";
+import { verifySmtpConnection } from "./services/emailService.js";
 
 dotenv.config();
 
@@ -25,9 +27,14 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+const trustProxyHops = Number(
+  process.env.TRUST_PROXY_HOPS || 0
+);
 
-if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) {
+if (
+  !Number.isInteger(trustProxyHops) ||
+  trustProxyHops < 0
+) {
   throw new Error("Invalid TRUST_PROXY_HOPS configuration.");
 }
 
@@ -36,7 +43,9 @@ app.set("trust proxy", trustProxyHops);
 app.use(express.json());
 app.use(cookieParser());
 
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+const CLIENT_URL =
+  process.env.CLIENT_URL ||
+  "http://localhost:5173";
 
 app.use(
   cors({
@@ -83,6 +92,32 @@ app.use((err, req, res, next) => {
   return res.status(statusCode).json(response);
 });
 
+const checkSmtpConnection = async () => {
+  try {
+    await verifySmtpConnection();
+
+    console.info(
+      "[SMTP] Connection and authentication verified."
+    );
+  } catch (error) {
+    console.error(
+      "[SMTP] Connection check failed:",
+      {
+        code: error?.code || "UNKNOWN",
+        command: error?.command || null,
+        responseCode:
+          Number.isInteger(error?.responseCode)
+            ? error.responseCode
+            : null,
+        message:
+          typeof error?.message === "string"
+            ? error.message.slice(0, 400)
+            : "Unknown SMTP connection error",
+      }
+    );
+  }
+};
+
 const startServer = async () => {
   await connectDB();
 
@@ -91,9 +126,15 @@ const startServer = async () => {
   });
 
   initSocket(server);
+
+  void checkSmtpConnection();
 };
 
 startServer().catch((error) => {
-  console.error("Server startup failed:", error.message);
+  console.error(
+    "Server startup failed:",
+    error.message
+  );
+
   process.exit(1);
 });
