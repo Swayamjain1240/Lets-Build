@@ -1,52 +1,53 @@
-import {
-    FolderKanban,
-    SearchX,
-} from "lucide-react";
+import { FolderKanban, SearchX, Sparkles } from "lucide-react";
+
 import { Link } from "react-router-dom";
 
-export default function ProjectEmptyState({
-    filtered = false,
-    onClear,
-}) {
-    const Icon = filtered
-        ? SearchX
-        : FolderKanban;
+export default function ProjectEmptyState({ filtered = false, onClear }) {
+  const Icon = filtered ? SearchX : FolderKanban;
 
-    return (
-        <div className="rounded-2xl border border-border bg-surface p-10 text-center">
-            <Icon
-                size={32}
-                className="mx-auto text-muted"
-            />
+  return (
+    <section className="relative isolate overflow-hidden rounded-3xl border border-dashed border-border bg-surface/60 px-6 py-14 text-center sm:px-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-48 w-48 -translate-x-1/2 rounded-full bg-brand-500/[0.06] blur-3xl"
+      />
 
-            <h2 className="mt-4 font-semibold text-heading">
-                {filtered
-                    ? "No matching projects"
-                    : "No projects yet"}
-            </h2>
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-brand-500/15 bg-brand-500/[0.06] text-brand-400">
+        <Icon size={28} />
+      </div>
 
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
-                {filtered
-                    ? "Try changing your filters to see more projects."
-                    : "Create your first private workspace and start building your idea."}
-            </p>
+      <p className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-400">
+        <Sparkles size={13} />
+        {filtered ? "Search results" : "Your workspace"}
+      </p>
 
-            {filtered ? (
-                <button
-                    type="button"
-                    onClick={onClear}
-                    className="mt-5 rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-heading hover:bg-background"
-                >
-                    Clear filters
-                </button>
-            ) : (
-                <Link
-                    to="/projects/new"
-                    className="mt-5 inline-flex rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
-                >
-                    Create project
-                </Link>
-            )}
-        </div>
-    );
+      <h2 className="mt-2 text-xl font-bold text-heading">
+        {filtered ? "No matching projects" : "Your first project starts here"}
+      </h2>
+
+      <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
+        {filtered
+          ? "We couldn't find a project matching your search and selected status. Try changing your filters."
+          : "Create a workspace for your next idea, define the skills it needs, and bring your team together."}
+      </p>
+
+      {filtered ? (
+        <button
+          type="button"
+          onClick={onClear}
+          className="mt-6 inline-flex min-h-10 items-center justify-center rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-heading transition-colors hover:border-brand-500/30 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+        >
+          Clear filters
+        </button>
+      ) : (
+        <Link
+          to="/projects/new"
+          className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+        >
+          <FolderKanban size={16} />
+          Create your first project
+        </Link>
+      )}
+    </section>
+  );
 }

@@ -74,6 +74,8 @@ const highlights = [
   },
 ];
 
+const onboardingSteps = [AboutYouStep, SkillsStep, EducationStep, ReviewStep];
+
 export default function Onboarding() {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
@@ -86,9 +88,7 @@ export default function Onboarding() {
 
   const currentStep = steps[form.step];
   const CurrentStepIcon = currentStep.icon;
-  const CurrentStep = [AboutYouStep, SkillsStep, EducationStep, ReviewStep][
-    form.step
-  ];
+  const CurrentStep = onboardingSteps[form.step];
 
   useEffect(() => {
     if (!form.firstErrorField) return;
@@ -138,8 +138,22 @@ export default function Onboarding() {
     },
   );
 
+  const handleContinue = (event) => {
+    event.preventDefault();
+
+    if (form.isSubmitting) return;
+    if (form.step >= steps.length - 1) return;
+
+    setSaveError("");
+    form.next();
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (form.step !== steps.length - 1) return;
+    if (form.isSubmitting) return;
+
     setSaveError("");
 
     const result = await form.submit();
@@ -361,6 +375,7 @@ export default function Onboarding() {
 
                   <div className="mt-9 flex flex-col-reverse gap-3 border-t border-border-soft pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <button
+                      key="onboarding-back"
                       type="button"
                       onClick={form.back}
                       disabled={form.step === 0 || form.isSubmitting}
@@ -372,8 +387,9 @@ export default function Onboarding() {
 
                     {form.step < steps.length - 1 ? (
                       <button
+                        key={`onboarding-continue-${form.step}`}
                         type="button"
-                        onClick={form.next}
+                        onClick={handleContinue}
                         disabled={form.isSubmitting}
                         className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-blue-700 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-900/20 transition-all hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-60"
                       >
@@ -385,6 +401,7 @@ export default function Onboarding() {
                       </button>
                     ) : (
                       <button
+                        key="onboarding-complete-profile"
                         type="submit"
                         disabled={form.isSubmitting}
                         className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-blue-700 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-900/20 transition-all hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-60"

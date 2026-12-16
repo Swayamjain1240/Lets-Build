@@ -1,59 +1,39 @@
+const skeletonMessages = [
+  { side: "left", width: "w-2/3" },
+  { side: "right", width: "w-1/2" },
+  { side: "left", width: "w-3/5" },
+  { side: "right", width: "w-2/3" },
+  { side: "left", width: "w-1/2" },
+];
+
 export default function ChatSkeleton() {
   return (
     <div
       role="status"
       aria-label="Loading messages"
-      className="space-y-5 p-5"
+      className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-5"
     >
-      <SkeletonMessage
-        side="left"
-        width="w-2/3"
-      />
+      {skeletonMessages.map((message, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className={`flex animate-pulse motion-reduce:animate-none ${
+            message.side === "right" ? "justify-end" : "justify-start"
+          }`}
+        >
+          <div
+            className={`${message.width} max-w-md rounded-2xl border border-border bg-surface p-4`}
+          >
+            <div className="h-3 w-full rounded bg-surface-soft" />
 
-      <SkeletonMessage
-        side="right"
-        width="w-1/2"
-      />
+            <div className="mt-2 h-3 w-4/5 rounded bg-surface-soft" />
 
-      <SkeletonMessage
-        side="left"
-        width="w-3/5"
-      />
+            <div className="ml-auto mt-4 h-2.5 w-12 rounded bg-surface-soft" />
+          </div>
+        </div>
+      ))}
 
-      <SkeletonMessage
-        side="right"
-        width="w-2/3"
-      />
-
-      <SkeletonMessage
-        side="left"
-        width="w-1/2"
-      />
-    </div>
-  );
-}
-
-function SkeletonMessage({
-  side,
-  width,
-}) {
-  return (
-    <div
-      className={`flex animate-pulse motion-reduce:animate-none ${
-        side === "right"
-          ? "justify-end"
-          : "justify-start"
-      }`}
-    >
-      <div
-        className={`${width} max-w-md rounded-2xl bg-surface-soft p-4`}
-      >
-        <div className="h-3 w-full rounded bg-border" />
-
-        <div className="mt-2 h-3 w-3/4 rounded bg-border" />
-
-        <div className="ml-auto mt-3 h-2 w-10 rounded bg-border" />
-      </div>
+      <span className="sr-only">Loading conversation messages...</span>
     </div>
   );
 }
