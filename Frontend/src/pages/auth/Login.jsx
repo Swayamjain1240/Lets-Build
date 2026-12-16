@@ -75,21 +75,6 @@ const Login = () => {
 
       navigate(user.isOnboarded ? "/home" : "/onboarding", { replace: true });
     } catch (err) {
-      const errorCode = err.response?.data?.code;
-
-      if (errorCode === "EMAIL_NOT_VERIFIED") {
-        navigate("/verify-email", {
-          replace: true,
-          state: {
-            email: normalizedEmail,
-            notice:
-              "Your email address has not been verified yet. Verify your email to access your account, or request another verification link below.",
-          },
-        });
-
-        return;
-      }
-
       setError(
         err.response?.data?.message || "Unable to login. Please try again.",
       );

@@ -4,7 +4,6 @@ import Landing from "../pages/home/Landing.jsx";
 
 import Login from "../pages/auth/Login.jsx";
 import Signup from "../pages/auth/Signup.jsx";
-import VerifyEmail from "../pages/auth/VerifyEmail.jsx";
 
 import Onboarding from "../pages/onboarding/Onboarding.jsx";
 
@@ -44,8 +43,6 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-
-      <Route path="/verify-email" element={<VerifyEmail />} />
 
       <Route element={<PublicRoute />}>
         <Route path="/login" element={<Login />} />

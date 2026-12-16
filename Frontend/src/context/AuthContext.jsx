@@ -5,8 +5,6 @@ import {
   loginUser,
   logoutUser,
   signupUser,
-  verifyEmailToken,
-  resendVerificationEmail,
 } from "../services/authService";
 
 export const AuthContext = createContext(null);
@@ -74,25 +72,8 @@ export const AuthProvider = ({ children }) => {
 
   const signup = async (userData) => {
     const response = await signupUser(userData);
-    const signupData = response.data;
-
-    if (signupData?.verificationRequired !== true || !signupData?.email) {
-      throw new Error("Unexpected signup response. Please try again.");
-    }
-
-    return signupData;
-  };
-
-  const verifyEmail = async (token) => {
-    const response = await verifyEmailToken(token);
 
     return saveAuthenticatedSession(response.data);
-  };
-
-  const resendVerification = async (email) => {
-    const response = await resendVerificationEmail(email);
-
-    return response.data;
   };
 
   const login = async (credentials) => {
@@ -119,8 +100,6 @@ export const AuthProvider = ({ children }) => {
     loading,
     isAuthenticated: Boolean(user),
     signup,
-    verifyEmail,
-    resendVerification,
     login,
     logout,
     setUser,

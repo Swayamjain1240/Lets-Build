@@ -6,40 +6,7 @@ export const signup = async (req, res, next) => {
 
     return res.status(201).json({
       success: true,
-      message: "Registration created. Please verify your email address.",
-      data,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const verifyEmail = async (req, res, next) => {
-  try {
-    const { token } = req.body ?? {};
-
-    const data = await authService.verifyEmailToken(token);
-
-    return res.status(200).json({
-      success: true,
-      message: "Email verified successfully.",
-      data,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const resendVerification = async (req, res, next) => {
-  try {
-    const { email } = req.body ?? {};
-
-    const data = await authService.resendVerificationEmail(email);
-
-    return res.status(200).json({
-      success: true,
-      message:
-        "If a pending registration exists for this email, verification instructions will be sent.",
+      message: "User registered successfully.",
       data,
     });
   } catch (error) {
