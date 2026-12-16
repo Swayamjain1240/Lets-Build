@@ -7,31 +7,68 @@ import {
   validateProfilePicture,
 } from "../utils/onboardingValidation.js";
 
-import {
-  buildOnboardingPayload,
-} from "../utils/onboardingPayload.js";
+import { buildOnboardingPayload } from "../utils/onboardingPayload.js";
 
-import {
-  completeOnboarding,
-} from "../services/userServices.js";
+import { completeOnboarding } from "../services/userServices.js";
 
-const initialData = {
-  profilePicture: null,
-  bio: "",
-  skills: "",
-  experience: "Beginner",
-  college: {
-    name: "",
-    branch: "",
-    passingYear: "",
-  },
-  githubUrl: "",
-  linkedinUrl: "",
+const getSavedSkills = (user) => {
+  if (Array.isArray(user?.rawSkills) && user.rawSkills.length > 0) {
+    return user.rawSkills
+      .filter((skill) => typeof skill === "string")
+      .join(", ");
+  }
+
+  if (Array.isArray(user?.skills)) {
+    return user.skills
+      .map((skill) => {
+        if (typeof skill === "string") {
+          return skill;
+        }
+
+        return skill?.displayName || skill?.name || "";
+      })
+      .filter(Boolean)
+      .join(", ");
+  }
+
+  return "";
 };
 
-export default function useOnboardingForm() {
+const createInitialData = (user) => {
+  const allowedExperience = ["Beginner", "Intermediate", "Advanced"];
+
+  return {
+    profilePicture: null,
+    bio: user?.bio || "",
+    skills: getSavedSkills(user),
+    experience: allowedExperience.includes(user?.experience)
+      ? user.experience
+      : "Beginner",
+    college: {
+      name: user?.college?.name || "",
+      branch: user?.college?.branch || "",
+      passingYear: user?.college?.passingYear
+        ? String(user.college.passingYear)
+        : "",
+    },
+    githubUrl: user?.githubUrl || "",
+    linkedinUrl: user?.linkedinUrl || "",
+  };
+};
+
+const getErrorField = (name) => {
+  const fieldMap = {
+    "college.name": "collegeName",
+    "college.branch": "branch",
+    "college.passingYear": "passingYear",
+  };
+
+  return fieldMap[name] || name;
+};
+
+export default function useOnboardingForm(user) {
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState(initialData);
+  const [formData, setFormData] = useState(() => createInitialData(user));
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [firstErrorField, setFirstErrorField] = useState(null);
@@ -39,19 +76,16 @@ export default function useOnboardingForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const requestInFlight = useRef(false);
+  const previewUrlRef = useRef("");
 
-  // Create and clean up the local image preview.
   useEffect(() => {
-    if (!formData.profilePicture) {
-      setPreviewUrl("");
-      return;
-    }
-
-    const url = URL.createObjectURL(formData.profilePicture);
-    setPreviewUrl(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [formData.profilePicture]);
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = "";
+      }
+    };
+  }, []);
 
   const clearError = (field) => {
     setErrors((previous) => ({
@@ -63,9 +97,7 @@ export default function useOnboardingForm() {
     setFirstErrorField(null);
   };
 
-  // Handles normal fields and college.name / college.branch.
-  const change = (event) => {
-    const { name, value } = event.target;
+  const setFieldValue = (name, value) => {
     const isCollege = name.startsWith("college.");
     const field = isCollege ? name.split(".")[1] : name;
 
@@ -86,38 +118,83 @@ export default function useOnboardingForm() {
       };
     });
 
-    const errorKey =
-      name === "college.name" ? "collegeName" : field;
+    clearError(getErrorField(name));
+  };
 
-    clearError(errorKey);
+  const change = (event) => {
+    const { name, value } = event.target;
+
+    setFieldValue(name, value);
+  };
+
+  const selectImage = (file) => {
+    if (!file) return false;
+
+    const imageError = validateProfilePicture(file);
+
+    if (imageError) {
+      setErrors((previous) => ({
+        ...previous,
+        profilePicture: imageError,
+      }));
+
+      setFormError(imageError);
+      setFirstErrorField("profilePicture");
+
+      return false;
+    }
+
+    try {
+      const nextPreviewUrl = URL.createObjectURL(file);
+
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+
+      previewUrlRef.current = nextPreviewUrl;
+
+      setPreviewUrl(nextPreviewUrl);
+
+      setFormData((previous) => ({
+        ...previous,
+        profilePicture: file,
+      }));
+
+      clearError("profilePicture");
+
+      return true;
+    } catch {
+      const message = "Unable to preview this image. Please select another.";
+
+      setErrors((previous) => ({
+        ...previous,
+        profilePicture: message,
+      }));
+
+      setFormError(message);
+      setFirstErrorField("profilePicture");
+
+      return false;
+    }
   };
 
   const changeImage = (event) => {
     const file = event.target.files?.[0];
+
     if (!file) return;
 
-    const error = validateProfilePicture(file);
-
-    if (error) {
-      setErrors((previous) => ({
-        ...previous,
-        profilePicture: error,
-      }));
-
-      setFormError(error);
-      event.target.value = "";
-      return;
-    }
-
-    setFormData((previous) => ({
-      ...previous,
-      profilePicture: file,
-    }));
-
-    clearError("profilePicture");
+    selectImage(file);
+    event.target.value = "";
   };
 
   const removeImage = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = "";
+    }
+
+    setPreviewUrl("");
+
     setFormData((previous) => ({
       ...previous,
       profilePicture: null,
@@ -143,11 +220,13 @@ export default function useOnboardingForm() {
       }
 
       setFormError("Please correct the highlighted fields.");
+
       return false;
     }
 
     setFirstErrorField(null);
     setFormError("");
+
     return true;
   };
 
@@ -165,9 +244,20 @@ export default function useOnboardingForm() {
     setStep((previous) => Math.max(previous - 1, 0));
   };
 
-  // Returns the server response on success, null on failure.
+  const goToStep = (targetStep) => {
+    if (!Number.isInteger(targetStep) || targetStep < 0 || targetStep >= step) {
+      return;
+    }
+
+    setErrors({});
+    setFormError("");
+    setFirstErrorField(null);
+    setStep(targetStep);
+  };
+
   const submit = async () => {
     if (requestInFlight.current) return null;
+
     if (!check(true)) return null;
 
     requestInFlight.current = true;
@@ -175,11 +265,12 @@ export default function useOnboardingForm() {
 
     try {
       const payload = buildOnboardingPayload(formData);
+
       return await completeOnboarding(payload);
     } catch (error) {
       setFormError(
         error.response?.data?.message ||
-          "Unable to save your profile. Please try again."
+          "Unable to save your profile. Please try again.",
       );
 
       return null;
@@ -198,10 +289,13 @@ export default function useOnboardingForm() {
     previewUrl,
     isSubmitting,
     change,
+    setFieldValue,
     changeImage,
+    selectImage,
     removeImage,
     next,
     back,
+    goToStep,
     submit,
   };
 }
