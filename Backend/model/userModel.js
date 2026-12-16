@@ -1,51 +1,77 @@
-import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, 'Name is required'],
+      required: [true, "Name is required"],
       trim: true,
     },
+
     email: {
       type: String,
-      required: [true, 'Email is required'],
+      required: [true, "Email is required"],
       unique: true,
       lowercase: true,
       trim: true,
-      match: [/\S+@\S+\.\S+/, 'Please enter a valid email address'],
+      match: [/\S+@\S+\.\S+/, "Please enter a valid email address"],
     },
+
+    isEmailVerified: {
+      type: Boolean,
+      default: true,
+    },
+
+    emailVerificationTokenHash: {
+      type: String,
+      select: false,
+    },
+
+    emailVerificationExpiresAt: {
+      type: Date,
+      select: false,
+    },
+
+    emailVerificationSentAt: {
+      type: Date,
+      select: false,
+    },
+
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: [true, "Password is required"],
       minlength: 6,
       select: false,
     },
+
     profilePicture: {
       type: String,
-      default: '',
+      default: "",
     },
+
     bio: {
       type: String,
       maxlength: 500,
-      default: '',
+      default: "",
     },
+
     college: {
-      name: { type: String, default: '' },
-      branch: { type: String, default: '' },
+      name: { type: String, default: "" },
+      branch: { type: String, default: "" },
       passingYear: { type: Number },
     },
+
     experience: {
       type: String,
-      enum: ['Beginner', 'Intermediate', 'Advanced'],
-      default: 'Beginner',
+      enum: ["Beginner", "Intermediate", "Advanced"],
+      default: "Beginner",
     },
 
     skills: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Skill',
+        ref: "Skill",
       },
     ],
 
@@ -55,14 +81,17 @@ const userSchema = new mongoose.Schema(
         trim: true,
       },
     ],
+
     githubUrl: {
       type: String,
-      default: '',
+      default: "",
     },
+
     linkedinUrl: {
       type: String,
-      default: '',
+      default: "",
     },
+
     isOnboarded: {
       type: Boolean,
       default: false,
@@ -70,7 +99,7 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 userSchema.pre("save", async function () {
@@ -86,5 +115,6 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-const User = mongoose.model('User', userSchema);
+const User = mongoose.model("User", userSchema);
+
 export default User;

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title desc">
+  <title id="title">Let's Build — LB monogram</title>
+  <desc id="desc">Fluid Fusion monogram: a flowing interlocked L and B ribbon in cyan, electric blue, turquoise and lime gradients.</desc>
+  
+<defs>
+  <linearGradient id="gL" x1="0%" y1="0%" x2="100%" y2="75%">
+    <stop offset="0%" stop-color="#28E4E2"/>
+    <stop offset="42%" stop-color="#087EF5"/>
+    <stop offset="76%" stop-color="#1748DA"/>
+    <stop offset="100%" stop-color="#1234B8"/>
+  </linearGradient>
+  <linearGradient id="gBTop" x1="8%" y1="0%" x2="100%" y2="70%">
+    <stop offset="0%" stop-color="#1237C7"/>
+    <stop offset="58%" stop-color="#1559EB"/>
+    <stop offset="100%" stop-color="#0879E7"/>
+  </linearGradient>
+  <linearGradient id="gBLower" x1="0%" y1="15%" x2="100%" y2="80%">
+    <stop offset="0%" stop-color="#08A9DB"/>
+    <stop offset="54%" stop-color="#00C7B7"/>
+    <stop offset="100%" stop-color="#18D99B"/>
+  </linearGradient>
+  <linearGradient id="gAccent" x1="0%" y1="0%" x2="100%" y2="60%">
+    <stop offset="0%" stop-color="#1FD9CB"/>
+    <stop offset="55%" stop-color="#9BEA55"/>
+    <stop offset="100%" stop-color="#D8F23B"/>
+  </linearGradient>
+  <linearGradient id="gWord" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#087EF5"/>
+    <stop offset="48%" stop-color="#1748DA"/>
+    <stop offset="100%" stop-color="#00BFAE"/>
+  </linearGradient>
+</defs>
+
+  <g transform="translate(20 20) scale(0.92)">
+    
+  <!-- B: upper bowl, with a broad, fluid terminal -->
+  <path d="
+    M 207 111
+    L 338 111
+    C 397 111 430 139 430 184
+    C 430 220 407 244 365 256
+    C 348 261 329 264 307 268
+    L 270 275
+    C 291 258 302 237 300 216
+    C 299 203 292 190 281 181
+    L 348 181
+    C 372 181 387 174 387 158
+    C 387 143 375 133 350 133
+    L 197 133
+    Z"
+    fill="url(#gBTop)"/>
+
+  <!-- B: lower bowl, tapered to a forward-flowing lower terminal -->
+  <path d="
+    M 279 267
+    L 355 252
+    C 409 242 440 267 440 313
+    C 440 363 404 397 344 397
+    L 224 397
+    C 245 372 253 348 247 327
+    C 270 341 295 350 326 350
+    C 360 350 382 339 382 319
+    C 382 301 365 292 337 297
+    L 263 310
+    Z"
+    fill="url(#gBLower)"/>
+
+  <!-- L: continuous sweeping ribbon, crossing through the B -->
+  <path d="
+    M 181 48
+    C 199 48 209 61 202 85
+    L 134 294
+    C 128 313 131 327 143 334
+    C 154 341 171 337 195 330
+    L 277 305
+    C 309 295 340 292 366 304
+    C 378 309 389 317 397 327
+    C 370 354 342 371 304 382
+    L 146 428
+    C 116 437 86 435 65 418
+    C 43 400 37 371 48 338
+    L 134 78
+    C 143 56 159 48 181 48
+    Z"
+    fill="url(#gL)"/>
+
+  <!-- Bright inner ribbon edge: adds the signature fluid-fusion highlight -->
+  <path d="
+    M 244 328
+    C 279 316 309 307 337 305
+    C 359 304 379 311 397 327
+    C 378 347 357 359 333 368
+    C 350 348 348 335 331 328
+    C 313 321 290 326 267 334
+    Z"
+    fill="url(#gAccent)" opacity="0.97"/>
+
+  <!-- Small highlight at the crossover to enhance depth without excessive effects -->
+  <path d="
+    M 130 294
+    C 143 311 159 316 181 309
+    L 268 282
+    C 286 277 302 274 318 274
+    C 302 287 286 297 266 304
+    L 184 330
+    C 157 339 138 331 130 315
+    C 126 308 126 301 130 294
+    Z"
+    fill="#23D7D0" opacity="0.30"/>
+
+  </g>
+</svg>

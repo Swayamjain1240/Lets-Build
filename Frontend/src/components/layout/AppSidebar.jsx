@@ -1,31 +1,37 @@
 import { NavLink } from "react-router-dom";
 import { X } from "lucide-react";
 import { navigation } from "./navigation";
+import { useTheme } from "../../context/ThemeContext.jsx";
 
-export default function AppSidebar({
-    open = false,
-    onClose = () => {},
-}) {
-    return (
-        <>
-            {/* Mobile backdrop */}
-            {open && (
-                <button
-                    type="button"
-                    aria-label="Close navigation"
-                    onClick={onClose}
-                    className="
+export default function AppSidebar({ open = false, onClose = () => {} }) {
+  const { theme } = useTheme();
+
+  // Select the wordmark according to the active theme.
+  const logoSrc =
+    theme === "dark"
+      ? "/lets-build-wordmark-dark.svg"
+      : "/lets-build-wordmark.svg";
+
+  return (
+    <>
+      {/* Mobile backdrop */}
+      {open && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={onClose}
+          className="
                         fixed inset-0 z-40
                         bg-black/60
                         lg:hidden
                     "
-                />
-            )}
+        />
+      )}
 
-            {/* Sidebar */}
-            <aside
-                id="app-sidebar"
-                className={`
+      {/* Sidebar */}
+      <aside
+        id="app-sidebar"
+        className={`
                     fixed
                     inset-y-0
                     left-0
@@ -44,19 +50,15 @@ export default function AppSidebar({
                     transition-transform
                     duration-200
 
-                    ${
-                        open
-                            ? "translate-x-0"
-                            : "-translate-x-full"
-                    }
+                    ${open ? "translate-x-0" : "-translate-x-full"}
 
                     lg:z-30
                     lg:translate-x-0
                 `}
-            >
-                {/* Logo */}
-                <div
-                    className="
+      >
+        {/* Logo */}
+        <div
+          className="
                         flex h-16
                         items-center
                         justify-between
@@ -64,75 +66,64 @@ export default function AppSidebar({
                         border-border-soft
                         px-5
                     "
-                >
-                    <NavLink
-                        to="/home"
-                        onClick={onClose}
-                        className="flex items-center gap-2"
-                    >
-                        <div
-                            className="
-                                flex h-8 w-8
-                                items-center
-                                justify-center
-                                rounded-lg
-                                bg-brand-500
-                                font-bold
-                                text-white
+        >
+          <NavLink
+            to="/home"
+            onClick={onClose}
+            aria-label="Let's Build home"
+            className="
+                            flex
+                            min-w-0
+                            items-center
+                        "
+          >
+            <img
+              src={logoSrc}
+              alt="Let's Build"
+              className="
+                                h-8
+                                w-auto
+                                max-w-[150px]
+                                object-contain
                             "
-                        >
-                            L
-                        </div>
+              draggable="false"
+            />
+          </NavLink>
 
-                        <span className="font-bold text-heading">
-                            Let's Build
-                        </span>
-                    </NavLink>
-
-                    {/* Mobile close button */}
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close sidebar"
-                        className="
+          {/* Mobile close button */}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sidebar"
+            className="
                             text-muted
                             transition-colors
                             hover:text-heading
                             lg:hidden
                         "
-                    >
-                        <X size={20} />
-                    </button>
-                </div>
+          >
+            <X size={20} />
+          </button>
+        </div>
 
-                {/* Navigation */}
-                <nav
-                    aria-label="Main navigation"
-                    className="
+        {/* Navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="
                         flex-1
                         space-y-1
                         overflow-y-auto
                         px-3
                         py-5
                     "
-                >
-                    {navigation.map(
-                        ({
-                            label,
-                            path,
-                            icon: Icon,
-                        }) => (
-                            <NavLink
-                                key={path}
-                                to={path}
-                                end={
-                                    path ===
-                                    "/home"
-                                }
-                                onClick={onClose}
-                                className={({
-                                    isActive,
-                                }) => `
+        >
+          {navigation.map(({ label, path, icon: Icon }) => (
+            <NavLink
+              key={path}
+              to={path}
+              end={path === "/home"}
+              onClick={onClose}
+              className={({ isActive }) => `
                                     flex
                                     items-center
                                     gap-3
@@ -145,36 +136,31 @@ export default function AppSidebar({
                                     duration-200
 
                                     ${
-                                        isActive
-                                            ? "bg-brand-500/10 text-brand-400"
-                                            : "text-muted hover:bg-surface hover:text-heading"
+                                      isActive
+                                        ? "bg-brand-500/10 text-brand-400"
+                                        : "text-muted hover:bg-surface hover:text-heading"
                                     }
                                 `}
-                            >
-                                <Icon size={18} />
+            >
+              <Icon size={18} />
 
-                                <span>
-                                    {label}
-                                </span>
-                            </NavLink>
-                        )
-                    )}
-                </nav>
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
 
-                {/* Footer */}
-                <div
-                    className="
+        {/* Footer */}
+        <div
+          className="
                         border-t
                         border-border-soft
                         px-5
                         py-4
                     "
-                >
-                    <p className="text-xs text-muted">
-                        Developer collaboration platform
-                    </p>
-                </div>
-            </aside>
-        </>
-    );
+        >
+          <p className="text-xs text-muted">Developer collaboration platform</p>
+        </div>
+      </aside>
+    </>
+  );
 }

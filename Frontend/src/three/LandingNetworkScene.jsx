@@ -1,7 +1,11 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Line } from "@react-three/drei";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
+/* ========================================
+   NETWORK STRUCTURE
+   Existing node positions preserved.
+======================================== */
 
 const nodes = [
   [-2.1, 1.1, 0],
@@ -14,6 +18,10 @@ const nodes = [
   [0.1, -1.6, 0],
 ];
 
+/* ========================================
+   NETWORK CONNECTIONS
+   Existing connections preserved.
+======================================== */
 
 const connections = [
   [0, 1],
@@ -31,89 +39,138 @@ const connections = [
   [6, 7],
 ];
 
+/* ========================================
+   FLUID FUSION NETWORK PALETTE
+======================================== */
 
-const Network = () => {
+const connectionColors = ["#087EF5", "#28E4E2", "#1748DA", "#00C7B7"];
+
+const nodeColors = [
+  "#087EF5",
+  "#28E4E2",
+  "#00C7B7",
+  "#1748DA",
+  "#087EF5",
+  "#28E4E2",
+  "#00C7B7",
+  "#1748DA",
+];
+
+/* ========================================
+   NETWORK 3D COMPONENT
+======================================== */
+
+const Network = ({ reducedMotion = false }) => {
   const groupRef = useRef(null);
 
+  /* Network movement */
 
   useFrame((state, delta) => {
-    if (!groupRef.current) return;
+    if (reducedMotion || !groupRef.current) return;
 
-    groupRef.current.rotation.y +=
-      delta * 0.035;
+    groupRef.current.rotation.y += delta * 0.035;
 
     groupRef.current.rotation.x =
-      Math.sin(
-        state.clock.elapsedTime * 0.18
-      ) * 0.05;
+      Math.sin(state.clock.elapsedTime * 0.18) * 0.05;
   });
-
 
   return (
     <Float
-      speed={0.45}
-      floatIntensity={0.15}
-      rotationIntensity={0.05}
+      speed={reducedMotion ? 0 : 0.45}
+      floatIntensity={reducedMotion ? 0 : 0.15}
+      rotationIntensity={reducedMotion ? 0 : 0.05}
     >
       <group ref={groupRef}>
+        {/* Network connections */}
 
-        {connections.map(
-          ([start, end], index) => (
+        {connections.map(([start, end], index) => {
+          const isCenterConnection = start === 5 || end === 5;
+
+          return (
             <Line
-              key={index}
-              points={[
-                nodes[start],
-                nodes[end],
-              ]}
-              color="#7c3aed"
+              key={`${start}-${end}`}
+              points={[nodes[start], nodes[end]]}
+              color={
+                isCenterConnection
+                  ? "#28E4E2"
+                  : connectionColors[index % connectionColors.length]
+              }
               transparent
-              opacity={0.18}
-              lineWidth={0.7}
+              opacity={isCenterConnection ? 0.3 : 0.18}
+              lineWidth={isCenterConnection ? 1 : 0.7}
             />
-          )
-        )}
+          );
+        })}
 
+        {/* Network nodes */}
 
-        {nodes.map(
-          (position, index) => (
-            <mesh
-              key={index}
-              position={position}
-            >
-              <sphereGeometry
-                args={[
-                  index === 5
-                    ? 0.12
-                    : 0.075,
-                  16,
-                  16,
-                ]}
-              />
+        {nodes.map((position, index) => {
+          const isCenterNode = index === 5;
+
+          return (
+            <mesh key={index} position={position}>
+              <sphereGeometry args={[isCenterNode ? 0.12 : 0.075, 16, 16]} />
 
               <meshBasicMaterial
-                color={
-                  index === 5
-                    ? "#a78bfa"
-                    : "#7c3aed"
-                }
+                color={nodeColors[index]}
                 transparent
-                opacity={
-                  index === 5
-                    ? 0.9
-                    : 0.65
-                }
+                opacity={isCenterNode ? 0.95 : 0.72}
               />
             </mesh>
-          )
-        )}
-
+          );
+        })}
       </group>
     </Float>
   );
 };
 
+/* ========================================
+   LANDING NETWORK SCENE
+======================================== */
 
 const LandingNetworkScene = () => {
+  /* Detect reduced-motion preference */
+
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
+    if (typeof window === "undefined" || !window.matchMedia) {
+      return false;
+    }
+
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+
+  /* Listen for preference changes */
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const updatePreference = (event) => {
+      setPrefersReducedMotion(event.matches);
+    };
+
+    setPrefersReducedMotion(mediaQuery.matches);
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", updatePreference);
+
+      return () => {
+        mediaQuery.removeEventListener("change", updatePreference);
+      };
+    }
+
+    /* Fallback for older browsers */
+
+    mediaQuery.addListener(updatePreference);
+
+    return () => {
+      mediaQuery.removeListener(updatePreference);
+    };
+  }, []);
+
   return (
     <div
       className="
@@ -121,9 +178,11 @@ const LandingNetworkScene = () => {
         inset-0
         pointer-events-none
       "
+      aria-hidden="true"
     >
       <Canvas
         dpr={[1, 1.5]}
+        frameloop={prefersReducedMotion ? "demand" : "always"}
         camera={{
           position: [0, 0, 6],
           fov: 42,
@@ -133,11 +192,10 @@ const LandingNetworkScene = () => {
           antialias: true,
         }}
       >
-        <Network />
+        <Network reducedMotion={prefersReducedMotion} />
       </Canvas>
     </div>
   );
 };
-
 
 export default LandingNetworkScene;
