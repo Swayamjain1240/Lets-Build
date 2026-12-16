@@ -1,23 +1,45 @@
-import * as authService from '../services/authServices.js';
+import * as authService from "../services/authServices.js";
 
 export const signup = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const data = await authService.registerUser(req.body ?? {});
 
-    if (!name || !email || !password) {
-      const error = new Error(
-        "Please provide all required fields"
-      );
-
-      error.statusCode = 400;
-      throw error;
-    }
-
-    const data = await authService.registerUser({ name, email, password });
-
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
-      message: 'User registered successfully',
+      message: "Registration created. Please verify your email address.",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const verifyEmail = async (req, res, next) => {
+  try {
+    const { token } = req.body ?? {};
+
+    const data = await authService.verifyEmailToken(token);
+
+    return res.status(200).json({
+      success: true,
+      message: "Email verified successfully.",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resendVerification = async (req, res, next) => {
+  try {
+    const { email } = req.body ?? {};
+
+    const data = await authService.resendVerificationEmail(email);
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "If a pending registration exists for this email, verification instructions will be sent.",
       data,
     });
   } catch (error) {
@@ -27,22 +49,11 @@ export const signup = async (req, res, next) => {
 
 export const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const data = await authService.authenticateUser(req.body ?? {});
 
-    if (!email || !password) {
-      const error = new Error(
-        "Please provide email and password"
-      );
-
-      error.statusCode = 400;
-      throw error;
-    }
-
-    const data = await authService.authenticateUser({ email, password });
-
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: 'Logged in successfully',
+      message: "Logged in successfully.",
       data,
     });
   } catch (error) {
@@ -52,7 +63,7 @@ export const login = async (req, res, next) => {
 
 export const getMe = async (req, res, next) => {
   try {
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: req.user,
     });
@@ -63,9 +74,9 @@ export const getMe = async (req, res, next) => {
 
 export const logout = async (req, res, next) => {
   try {
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: 'Logged out successfully',
+      message: "Logged out successfully.",
     });
   } catch (error) {
     next(error);

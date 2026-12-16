@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Let's Build</title>
+  
+<defs>
+  <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#172B50"/>
+    <stop offset="100%" stop-color="#08172F"/>
+  </linearGradient>
+  <linearGradient id="fL" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#31E5E2"/>
+    <stop offset="55%" stop-color="#087EF5"/>
+    <stop offset="100%" stop-color="#1748DA"/>
+  </linearGradient>
+  <linearGradient id="fB" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#1254E7"/>
+    <stop offset="55%" stop-color="#00BEBB"/>
+    <stop offset="100%" stop-color="#B8EE49"/>
+  </linearGradient>
+</defs>
+
+  <rect x="1" y="1" width="62" height="62" rx="17" fill="url(#tile)"/>
+  <g transform="translate(6.5 7) scale(0.105)">
+    
+  <path d="M207 111 L338 111 C397 111 430 139 430 184 C430 220 407 244 365 256 L307 268 C291 258 302 237 300 216 C299 203 292 190 281 181 L348 181 C372 181 387 174 387 158 C387 143 375 133 350 133 L197 133 Z" fill="#1559E8"/>
+  <path d="M279 267 L355 252 C409 242 440 267 440 313 C440 363 404 397 344 397 L224 397 C245 372 253 348 247 327 C270 341 295 350 326 350 C360 350 382 339 382 319 C382 301 365 292 337 297 L263 310 Z" fill="url(#fB)"/>
+  <path d="M181 48 C199 48 209 61 202 85 L134 294 C128 313 131 327 143 334 C154 341 171 337 195 330 L277 305 C309 295 340 292 366 304 C378 309 389 317 397 327 C370 354 342 371 304 382 L146 428 C116 437 86 435 65 418 C43 400 37 371 48 338 L134 78 C143 56 159 48 181 48 Z" fill="url(#fL)"/>
+  <path d="M244 328 C279 316 309 307 337 305 C359 304 379 311 397 327 C378 347 357 359 333 368 C350 348 348 335 331 328 C313 321 290 326 267 334 Z" fill="#B8EE49"/>
+
+  </g>
+</svg>

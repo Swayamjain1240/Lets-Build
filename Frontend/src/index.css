@@ -1,13 +1,14 @@
-
 @import "tailwindcss";
 
 @theme {
+  /* Existing global brand palette — preserved for the rest of the application */
   --color-brand-50: #f5f3ff;
   --color-brand-100: #ede9fe;
   --color-brand-400: #8b5cf6;
   --color-brand-500: #7c3aed;
   --color-brand-600: #6d28d9;
 
+  /* Application theme tokens */
   --color-background: var(--app-background);
   --color-surface: var(--app-surface);
   --color-surface-soft: var(--app-surface-soft);
@@ -20,13 +21,20 @@
   --color-body: var(--app-body);
   --color-muted: var(--app-muted);
 
+  /* Status colours */
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
 
+  /* Typography */
   --font-display: "Inter", sans-serif;
   --font-body: "Inter", sans-serif;
 }
+
+/* ========================================
+   GLOBAL APPLICATION THEMES
+   These remain unchanged for existing pages.
+======================================== */
 
 :root,
 :root[data-theme="dark"] {
@@ -61,6 +69,113 @@
   --app-muted: #64748b;
 }
 
+/* ========================================
+   LET'S BUILD — FLUID FUSION DESIGN SYSTEM
+   Scoped to Landing, Login and Signup.
+======================================== */
+
+.marketing-scope {
+  /* Brand palette */
+  --marketing-cyan: #28e4e2;
+  --marketing-blue: #087ef5;
+  --marketing-royal: #1748da;
+  --marketing-teal: #00c7b7;
+  --marketing-mint: #18d99b;
+  --marketing-lime: #d8f23b;
+
+  /* Brand gradients */
+  --marketing-gradient-primary: linear-gradient(
+    110deg,
+    #28e4e2 0%,
+    #087ef5 52%,
+    #1748da 100%
+  );
+
+  --marketing-gradient-secondary: linear-gradient(
+    110deg,
+    #00c7b7 0%,
+    #18d99b 65%,
+    #d8f23b 100%
+  );
+
+  --marketing-gradient-hero: linear-gradient(
+    120deg,
+    #073b8d 0%,
+    #087ef5 55%,
+    #00afaf 100%
+  );
+
+  /* Scoped Tailwind brand tokens */
+  --color-brand-50: #e9ffff;
+  --color-brand-100: #c8f8f5;
+  --color-brand-400: #28e4e2;
+  --color-brand-500: #1748da;
+  --color-brand-600: #1234b8;
+
+  /* Dark theme — default marketing palette */
+  --app-background: #080f1d;
+  --app-surface: #0d1a2a;
+  --app-surface-soft: #12243a;
+  --app-surface-hover: #172b43;
+
+  --app-border: #243a52;
+  --app-border-soft: #1b2d42;
+
+  --app-heading: #f5f8ff;
+  --app-body: #cfd9e6;
+  --app-muted: #97a9bf;
+
+  /* Scoped semantic tokens */
+  --color-background: #080f1d;
+  --color-surface: #0d1a2a;
+  --color-surface-soft: #12243a;
+  --color-surface-hover: #172b43;
+
+  --color-border: #243a52;
+  --color-border-soft: #1b2d42;
+
+  --color-heading: #f5f8ff;
+  --color-body: #cfd9e6;
+  --color-muted: #97a9bf;
+}
+
+:root[data-theme="light"] .marketing-scope {
+  --app-background: #f6fafd;
+  --app-surface: #ffffff;
+  --app-surface-soft: #edf4f8;
+  --app-surface-hover: #e5eef5;
+
+  --app-border: #dce6ef;
+  --app-border-soft: #e8eff5;
+
+  --app-heading: #10233a;
+  --app-body: #35475d;
+  --app-muted: #64788c;
+
+  --color-background: #f6fafd;
+  --color-surface: #ffffff;
+  --color-surface-soft: #edf4f8;
+  --color-surface-hover: #e5eef5;
+
+  --color-border: #dce6ef;
+  --color-border-soft: #e8eff5;
+
+  --color-heading: #10233a;
+  --color-body: #35475d;
+  --color-muted: #64788c;
+}
+
+/* Fluid Fusion text selection */
+
+.marketing-scope ::selection {
+  background: rgba(8, 126, 245, 0.3);
+  color: inherit;
+}
+
+/* ========================================
+   GLOBAL BASE STYLES
+======================================== */
+
 * {
   box-sizing: border-box;
 }
@@ -77,24 +192,27 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
   transition:
     background-color 300ms ease,
     color 300ms ease;
 }
 
+/* Existing global colour transitions */
+
 body *,
 body *::before,
 body *::after {
   transition-property:
-    background-color,
-    border-color,
-    color,
-    fill,
-    stroke,
-    box-shadow;
+    background-color, border-color, color, fill, stroke, box-shadow;
+
   transition-duration: 250ms;
   transition-timing-function: ease;
 }
+
+/* ========================================
+   FORM AND INTERACTIVE ELEMENTS
+======================================== */
 
 button,
 input,
@@ -111,6 +229,10 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+/* ========================================
+   TEXT SELECTION
+======================================== */
 
 ::selection {
   background: rgba(124, 58, 237, 0.35);
